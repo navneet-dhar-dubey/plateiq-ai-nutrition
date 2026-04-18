@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PlateIQ</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset & Base ───────────────────────────────── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --green:       #3a7d44;
+      --green-light: #e8f5eb;
+      --green-mid:   #c3e6ca;
+      --white:       #ffffff;
+      --gray-1:      #f7f8f7;
+      --gray-2:      #e9ecea;
+      --gray-3:      #9aab9e;
+      --text:        #1e2d22;
+      --text-soft:   #5a6b5e;
+      --border:      #dce8de;
+      --shadow:      0 2px 8px rgba(58,125,68,0.08);
+      --shadow-hover:0 4px 16px rgba(58,125,68,0.15);
+      --radius:      10px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--gray-1);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ─────────────────────────────────────── */
+    .navbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar-brand span { font-size: 1.3rem; }
+    .navbar-links { display: flex; gap: 4px; }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--green-light); color: var(--green); }
+    .nav-btn.active { background: var(--green-light); color: var(--green); font-weight: 600; }
+    .nav-logout {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .nav-logout:hover { border-color: #e57373; color: #e57373; }
+
+    /* ── Layout ─────────────────────────────────────── */
+    .page { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .page-sub { color: var(--text-soft); font-size: 0.9rem; margin-bottom: 1.8rem; }
+
+    /* ── Card ───────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s;
+    }
+    .card:hover { box-shadow: var(--shadow-hover); }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    /* ── Form elements ──────────────────────────────── */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--green); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ── Buttons ────────────────────────────────────── */
+    .btn {
+      padding: 9px 20px;
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+    /* ── Tags / Badges ──────────────────────────────── */
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: var(--green-light);
+      color: var(--green);
+      margin: 3px;
+    }
+
+    /* ── Nutrition pill ─────────────────────────────── */
+    .nutrition-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .nutrition-pill {
+      background: var(--gray-1);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+    .nutrition-pill b { color: var(--text); }
+
+    /* ── Alert / Message ────────────────────────────── */
+    .alert {
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+    .alert-error { background: #fdecea; color: #c62828; border: 1px solid #f5c6c6; }
+    .alert-success { background: var(--green-light); color: var(--green); border: 1px solid var(--green-mid); }
+
+    /* ── Loading spinner ────────────────────────────── */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--green-mid);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Auth page ──────────────────────────────────── */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gray-1);
+    }
+    .auth-box {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.2rem 2rem;
+      width: 360px;
+      box-shadow: var(--shadow);
+    }
+    .auth-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--green);
+      text-align: center;
+      margin-bottom: 0.3rem;
+    }
+    .auth-tagline {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      margin-bottom: 1.8rem;
+    }
+    .auth-tabs {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--text-soft);
+      transition: background 0.15s;
+    }
+    .auth-tab.active { background: var(--green); color: white; font-weight: 500; }
+
+    /* ── Dashboard stats ────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--green);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-soft); margin-top: 2px; }
+
+    /* ── Meal card ──────────────────────────────────── */
+    .meal-grid { display: grid; gap: 1rem; }
+    .meal-item {
+      background: var(--gray-1);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .meal-type {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    .meal-name { font-weight: 600; font-size: 0.97rem; margin-bottom: 4px; }
+    .meal-prep { font-size: 0.83rem; color: var(--text-soft); margin-bottom: 6px; }
+
+    /* ── Food log entry ─────────────────────────────── */
+    .log-entry {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-text { font-size: 0.9rem; color: var(--text-soft); }
+    .log-time { font-size: 0.78rem; color: var(--gray-3); margin-top: 2px; }
+
+    /* ── Q&A ────────────────────────────────────────── */
+    .qa-bubble {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .qa-question {
+      background: var(--green-light);
+      color: var(--text);
+      border: 1px solid var(--green-mid);
+      text-align: right;
+    }
+    .qa-answer {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .qa-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .qa-question .qa-label { color: var(--green); }
+    .qa-answer .qa-label { color: var(--text-soft); }
+
+    /* ── Profile form tag selector ───────────────────── */
+    .tag-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .tag-option {
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: white;
+      color: var(--text-soft);
+      transition: all 0.15s;
+    }
+    .tag-option.selected {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    /* ── Divider ────────────────────────────────────── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+
+    /* ── Responsive ─────────────────────────────────── */
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// ── API base URL — change this to your deployed FastAPI URL ──
+const API = "http://localhost:8000/api/v1";
+
+// ── Helper: make authenticated API calls ─────────────────────
+async function apiFetch(path, options = {}, token) {
+  const res = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      ...(options.headers || {}),
+    },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || "Something went wrong");
+  return data;
+}
+
+// ── Today's date as YYYY-MM-DD ────────────────────────────────
+function today() {
+  return new Date().toISOString().split("T")[0];
+}
+
+// ══════════════════════════════════════════════════════════════
+//  AUTH PAGE  (Login + Register tabs)
+// ══════════════════════════════════════════════════════════════
+function AuthPage({ onLogin }) {
+  const [tab, setTab]       = useState("login");   // "login" or "register"
+  const [email, setEmail]   = useState("");
+  const [pass, setPass]     = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError]   = useState("");
+
+  // Supabase handles signup/login — we just call their REST API directly
+  async function handleSubmit() {
+    setError("");
+    setLoading(true);
+    try {
+      const endpoint = tab === "login"
+        ? "https://htslmubxmlgromomensp.supabase.co/auth/v1/token?grant_type=password"
+        : "https://htslmubxmlgromomensp.supabase.co/auth/v1/signup";
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": "sb_publishable_Ux28BWggW8irdY7k8HHFmg_NQ_TTNuX",
+        },
+        body: JSON.stringify({ email, password: pass }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error_description || data.msg || "Auth failed");
+
+      // Save token to localStorage so user stays logged in on refresh
+      localStorage.setItem("token", data.access_token);
+      localStorage.setItem("email", email);
+      onLogin(data.access_token, email);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="auth-wrap">
+      <div className="auth-box">
+        <div className="auth-logo">🍽️ PlateIQ</div>
+        <div className="auth-tagline">Your smart meal & nutrition assistant</div>
+
+        {/* Login / Register tabs */}
+        <div className="auth-tabs">
+          <button className={`auth-tab ${tab === "login" ? "active" : ""}`} onClick={() => setTab("login")}>Login</button>
+          <button className={`auth-tab ${tab === "register" ? "active" : ""}`} onClick={() => setTab("register")}>Register</button>
+        </div>
+
+        {error && <div className="alert alert-error">{error}</div>}
+
+        <div className="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" value={pass} onChange={e => setPass(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && handleSubmit()} />
+        </div>
+
+        <button className="btn btn-primary" style={{width:"100%", marginTop:"0.5rem"}}
+          onClick={handleSubmit} disabled={loading}>
+          {loading && <span className="spinner"/>}
+          {tab === "login" ? "Login" : "Create Account"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
+//  NAVBAR
+// ══════════════════════════════════════════════════════════════
+function Navbar({ page, setPage, email, onLogout }) {
+  const links = [
+    { id: "dashboard", label: "Dashboard" },
+    { id: "mealplan",  label: "Meal Plan" },
+    { id: "foodlog",   label: "Food Log" },
+    { id: "qa",        label: "Ask AI" },
+    { id: "profile",   label: "Profile" },
+  ];
+
+  return (
+    <nav className="navbar">
+      <div className="navbar-brand"><span>🍽️</span> PlateIQ</div>
+      <div className="navbar-links">
+        {links.map(l => (
+          <button key={l.id} className={`nav-btn ${page === l.id ? "active" : ""}`}
+            onClick={() => setPage(l.id)}>{l.label}</button>
+        ))}
+      </div>
+      <button className="nav-logout" onClick={onLogout}>Logout</button>
+    </nav>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DASHBOARD PAGE  — shows a quick summary
+// ══════════════════════════════════════════════════════════════
+function DashboardPage({ token }) {
+  const [logs, setLogs]     = useState(null);
+  const [profile, setProfile] = useState(null);
+
+  // Load today's food log and user profile on mount
+  useEffect(() => {
+    apiFetch(`/food-log/${today()}`, {}, token).then(setLogs).catch(() => {});
+    apiFetch("/profile/", {}, token).then(setProfile).catch(() => {});
+  }, []);
+
+  const totals = logs?.daily_totals || {};
+
+  return (
+    <div className="page">
+      <div className="page-title">Good day! 👋</div>
+      <div className="page-sub">Here's your nutrition summary for today.</div>
+
+      {/* Quick stats from today's food log */}
+      <div className="stats-grid">
+        {[
+          { label: "Calories",  value: totals.calories || 0,  unit: "kcal" },
+          { label: "Protein",   value: totals.protein  || 0,  unit: "g" },
+          { label: "Carbs",     value: totals.carbs    || 0,  unit: "g" },
+          { label: "Fat",       value: totals.fat      || 0,  unit: "g" },
+        ].map(s => (
+          <div className="stat-card" key={s.label}>
+            <div className="stat-value">{Math.round(s.value)}</div>
+            <div className="stat-label">{s.label} ({s.unit})</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Profile quick view */}
+      {profile && (
+        <div className="card">
+          <div className="card-title">Your Profile</div>
+          <div style={{display:"flex", gap:"8px", flexWrap:"wrap"}}>
+            <span className="tag">🎯 {profile.fitness_goal?.replace("_"," ")}</span>
+            <span className="tag">🔥 {profile.calorie_target} kcal/day</span>
+            {profile.dietary_preferences?.map(d => <span className="tag" key={d}>{d}</span>)}
+            {profile.allergies?.map(a => <span className="tag" key={a} style={{background:"#fdecea",color:"#c62828"}}>⚠️ {a}</span>)}
+          </div>
+        </div>
+      )}
+
+      {!profile && (
+        <div className="alert alert-error" style={{marginTop:"1rem"}}>
+          ⚠️ You haven't set up your profile yet. Go to Profile tab to get started.
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MEAL PLAN PAGE  — generate & view AI meal plans
+// ══════════════════════════════════════════════════════════════
+function MealPlanPage({ token }) {
+  const [request, setRequest] = useState("");
+  const [days, setDays]       = useState(1);
+  const [plan, setPlan]       = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState("");
+  const [cached, setCached]   = useState(false);
+
+  async function generatePlan() {
+    if (!request.trim()) return;
+    setError(""); setLoading(true); setPlan(null);
+    try {
+      const data = await apiFetch("/meal-plan/generate", {
+        method: "POST",
+        body: JSON.stringify({ request, days: Number(days) }),
+      }, token);
+      setPlan(data.plan);
+      setCached(data.cached);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="page">
+      <div className="page-title">Meal Plan Generator</div>
+      <div className="page-sub">Tell the AI what kind of meal plan you want.</div>
+
+      {/* Input card */}
+      <div className="card" style={{marginBottom:"1.2rem"}}>
+        <div className="card-title">What are you looking for?</div>
+        <div className="form-group">
+          <label>Your request</label>
+          <textarea
+            placeholder="e.g. Generate a 3-day low-carb plan for weight loss that avoids shellfish"
+            value={request}
+            onChange={e => setRequest(e.target.value)}
+          />
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label>Number of days</label>
+            <select value={days} onChange={e => setDays(e.target.value)}>
+              {[1,2,3,4,5,6,7].map(d => <option key={d} value={d}>{d} day{d>1?"s":""}</option>)}
+            </select>
+          </div>
+          <div style={{display:"flex", alignItems:"flex-end", paddingBottom:"1rem"}}>
+            <button className="btn btn-primary" onClick={generatePlan} disabled={loading || !request.trim()}>
+              {loading ? <><span className="spinner"/>Generating...</> : "Generate Plan"}
+            </button>
+          </div>
+        </div>
+        {error && <div className="alert alert-error">{error}</div>}
+      </div>
+
+      {/* Plan result */}
+      {plan && (
+        <div>
+          {cached && <div className="alert alert-success">⚡ Loaded from cache (same request made recently)</div>}
+          <p style={{color:"var(--text-soft)", fontSize:"0.85rem", marginBottom:"1rem"}}>{plan.summary}</p>
+
+          {/* One card per day */}
+          {plan.days?.map(day => (
+            <div className="card" key={day.day} style={{marginBottom:"1rem"}}>
+              <div className="card-title">Day {day.day}</div>
+
+              <div className="meal-grid">
+                {/* Render each meal type */}
+                {["breakfast","lunch","dinner"].map(type => {
+                  const meal = day.meals?.[type];
+                  if (!meal) return null;
+                  return (
+                    <div className="meal-item" key={type}>
+                      <div className="meal-type">{type}</div>
+                      <div className="meal-name">{meal.name}</div>
+                      {meal.prep_note && <div className="meal-prep">{meal.prep_note}</div>}
+                      <div className="nutrition-row">
+                        {meal.nutrition && Object.entries(meal.nutrition).map(([k,v]) => (
+                          <span className="nutrition-pill" key={k}><b>{v}</b> {k}</span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Snacks */}
+                {day.meals?.snacks?.length > 0 && (
+                  <div className="meal-item">
+                    <div className="meal-type">Snacks</div>
+                    {day.meals.snacks.map((s, i) => (
+                      <div key={i} style={{marginBottom:"6px"}}>
+                        <div className="meal-name">{s.name}</div>
+                        <div className="nutrition-row">
+                          {s.nutrition && Object.entries(s.nutrition).map(([k,v]) => (
+                            <span className="nutrition-pill" key={k}><b>{v}</b> {k}</span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Daily totals */}
+              {day.daily_totals && (
+                <>
+                  <hr className="divider"/>
+                  <div style={{fontSize:"0.83rem", color:"var(--text-soft)"}}>Daily Total</div>
+                  <div className="nutrition-row">
+                    {Object.entries(day.daily_totals).map(([k,v]) => (
+                      <span className="nutrition-pill" key={k}><b>{v}</b> {k}</span>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
+//  FOOD LOG PAGE  — log meals + view today's intake
+// ══════════════════════════════════════════════════════════════
+function FoodLogPage({ token }) {
+  const [text, setText]     = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError]   = useState("");
+  const [success, setSuccess] = useState("");
+  const [logs, setLogs]     = useState(null);
+  const [date, setDate]     = useState(today());
+
+  // Fetch food logs whenever date changes
+  useEffect(() => {
+    setLogs(null);
+    apiFetch(`/food-log/${date}`, {}, token).then(setLogs).catch(() => setLogs({ entries: [], daily_totals: {} }));
+  }, [date]);
+
+  async function logFood() {
+    if (!text.trim()) return;
+    setError(""); setSuccess(""); setLoading(true);
+    try {
+      await apiFetch("/food-log/", { method: "POST", body: JSON.stringify({ natural_text: text }) }, token);
+      setText("");
+      setSuccess("Food logged successfully!");
+      // Refresh today's log
+      const updated = await apiFetch(`/food-log/${today()}`, {}, token);
+      setLogs(updated);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="page">
+      <div className="page-title">Food Log</div>
+      <div className="page-sub">Just type what you ate — AI will figure out the nutrition.</div>
+
+      {/* Log input */}
+      <div className="card" style={{marginBottom:"1.2rem"}}>
+        <div className="card-title">Log a meal</div>
+        <div className="form-group">
+          <label>What did you eat?</label>
+          <textarea
+            placeholder="e.g. I had a bowl of oatmeal with blueberries and a black coffee for breakfast"
+            value={text}
+            onChange={e => setText(e.target.value)}
+          />
+        </div>
+        {error   && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
+        <button className="btn btn-primary" onClick={logFood} disabled={loading || !text.trim()}>
+          {loading ? <><span className="spinner"/>Parsing...</> : "Log Food"}
+        </button>
+      </div>
+
+      {/* View logs by date */}
+      <div className="card">
+        <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"1rem"}}>
+          <div className="card-title" style={{marginBottom:0}}>Daily Log</div>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)}
+            style={{border:"1px solid var(--border)", borderRadius:"6px", padding:"5px 9px", fontFamily:"DM Sans",fontSize:"0.85rem"}} />
+        </div>
+
+        {!logs && <div style={{color:"var(--text-soft)",fontSize:"0.88rem"}}>Loading...</div>}
+
+        {logs?.entries?.length === 0 && (
+          <div style={{color:"var(--text-soft)", fontSize:"0.88rem"}}>No entries for this date.</div>
+        )}
+
+        {logs?.entries?.map((entry, i) => (
+          <div className="log-entry" key={i}>
+            <div style={{fontSize:"0.9rem", fontWeight:500}}>{entry.natural_text}</div>
+            <div className="nutrition-row" style={{marginTop:"5px"}}>
+              {entry.parsed_data?.total_nutrition && Object.entries(entry.parsed_data.total_nutrition).map(([k,v]) => (
+                <span className="nutrition-pill" key={k}><b>{v}</b> {k}</span>
+              ))}
+            </div>
+            <div className="log-time">{new Date(entry.logged_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div>
+          </div>
+        ))}
+
+        {/* Daily totals */}
+        {logs?.daily_totals && Object.keys(logs.daily_totals).length > 0 && (
+          <>
+            <hr className="divider"/>
+            <div style={{fontSize:"0.83rem", color:"var(--text-soft)", marginBottom:"6px"}}>Total for the day</div>
+            <div className="nutrition-row">
+              {Object.entries(logs.daily_totals).map(([k,v]) => (
+                <span className="nutrition-pill" key={k}><b>{v}</b> {k}</span>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
+//  Q&A PAGE  — ask nutrition questions
+// ══════════════════════════════════════════════════════════════
+function QAPage({ token }) {
+  const [question, setQuestion] = useState("");
+  const [context, setContext]   = useState("");
+  const [loading, setLoading]   = useState(false);
+  const [error, setError]       = useState("");
+  // Store conversation history in state (not persisted, resets on refresh)
+  const [history, setHistory]   = useState([]);
+
+  async function askQuestion() {
+    if (!question.trim()) return;
+    const q = question.trim();
+    setQuestion(""); setError(""); setLoading(true);
+    try {
+      const data = await apiFetch("/qa/", {
+        method: "POST",
+        body: JSON.stringify({ question: q, context: context || undefined }),
+      }, token);
+      // Add the Q&A pair to history
+      setHistory(prev => [...prev, { question: q, answer: data.answer }]);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="page">
+      <div className="page-title">Ask the AI</div>
+      <div className="page-sub">Ask anything about nutrition, your meals, or recipes.</div>
+
+      {/* Optional context */}
+      <div className="card" style={{marginBottom:"1.2rem"}}>
+        <div className="card-title">Your question</div>
+        <div className="form-group">
+          <label>Context (optional — paste a meal or recipe)</label>
+          <textarea placeholder="e.g. Breakfast: Greek yogurt parfait with berries and chia seeds"
+            value={context} onChange={e => setContext(e.target.value)} style={{minHeight:"60px"}} />
+        </div>
+        <div className="form-group">
+          <label>Your question</label>
+          <input type="text"
+            placeholder="e.g. Why is this good for my high cholesterol?"
+            value={question}
+            onChange={e => setQuestion(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && askQuestion()}
+          />
+        </div>
+        {error && <div className="alert alert-error">{error}</div>}
+        <button className="btn btn-primary" onClick={askQuestion} disabled={loading || !question.trim()}>
+          {loading ? <><span className="spinner"/>Thinking...</> : "Ask"}
+        </button>
+      </div>
+
+      {/* Conversation history */}
+      {history.length > 0 && (
+        <div className="card">
+          <div className="card-title">Conversation</div>
+          {history.map((item, i) => (
+            <div key={i}>
+              <div className="qa-bubble qa-question">
+                <div className="qa-label">You</div>
+                {item.question}
+              </div>
+              <div className="qa-bubble qa-answer">
+                <div className="qa-label">AI</div>
+                {item.answer}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {history.length === 0 && !loading && (
+        <div style={{textAlign:"center", color:"var(--text-soft)", fontSize:"0.88rem", marginTop:"2rem"}}>
+          Ask something above to get started 🌿
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PROFILE PAGE  — set health details
+// ══════════════════════════════════════════════════════════════
+function ProfilePage({ token }) {
+  // Default empty profile form
+  const [form, setForm] = useState({
+    age: "", gender: "male", weight_kg: "", height_cm: "",
+    fitness_goal: "general_health", calorie_target: "",
+    dietary_preferences: [], health_conditions: [], allergies: [],
+  });
+  const [loading, setLoading]   = useState(false);
+  const [saving, setSaving]     = useState(false);
+  const [error, setError]       = useState("");
+  const [success, setSuccess]   = useState("");
+
+  // Load existing profile on mount
+  useEffect(() => {
+    setLoading(true);
+    apiFetch("/profile/", {}, token)
+      .then(data => setForm({ ...form, ...data }))
+      .catch(() => {}) // 404 is fine — user just hasn't set up yet
+      .finally(() => setLoading(false));
+  }, []);
+
+  function update(key, value) {
+    setForm(prev => ({ ...prev, [key]: value }));
+  }
+
+  // Toggle a value in an array field (e.g. dietary_preferences)
+  function toggleArray(key, value) {
+    setForm(prev => {
+      const arr = prev[key] || [];
+      return { ...prev, [key]: arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value] };
+    });
+  }
+
+  async function saveProfile() {
+    setError(""); setSuccess(""); setSaving(true);
+    try {
+      await apiFetch("/profile/", {
+        method: "POST",
+        body: JSON.stringify({
+          ...form,
+          age: Number(form.age),
+          weight_kg: Number(form.weight_kg),
+          height_cm: Number(form.height_cm),
+          calorie_target: form.calorie_target ? Number(form.calorie_target) : null,
+        }),
+      }, token);
+      setSuccess("Profile saved!");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) return <div className="page" style={{color:"var(--text-soft)"}}>Loading profile...</div>;
+
+  const dietOptions = ["vegan","vegetarian","keto","paleo","gluten_free","dairy_free"];
+  const goalOptions = ["weight_loss","muscle_gain","maintenance","endurance","general_health"];
+  const commonAllergies = ["shellfish","peanuts","gluten","dairy","eggs","soy","tree nuts"];
+
+  return (
+    <div className="page">
+      <div className="page-title">Your Profile</div>
+      <div className="page-sub">This helps the AI personalise everything for you.</div>
+
+      <div className="card">
+        {error   && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
+
+        {/* Basic info */}
+        <div className="card-title">Basic Info</div>
+        <div className="form-row">
+          <div className="form-group">
+            <label>Age</label>
+            <input type="number" placeholder="25" value={form.age} onChange={e => update("age", e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label>Gender</label>
+            <select value={form.gender} onChange={e => update("gender", e.target.value)}>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Weight (kg)</label>
+            <input type="number" placeholder="65" value={form.weight_kg} onChange={e => update("weight_kg", e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label>Height (cm)</label>
+            <input type="number" placeholder="170" value={form.height_cm} onChange={e => update("height_cm", e.target.value)} />
+          </div>
+        </div>
+
+        <hr className="divider"/>
+
+        {/* Goals */}
+        <div className="card-title">Fitness Goal</div>
+        <div className="tag-selector" style={{marginBottom:"1rem"}}>
+          {goalOptions.map(g => (
+            <button key={g} className={`tag-option ${form.fitness_goal === g ? "selected" : ""}`}
+              onClick={() => update("fitness_goal", g)}>
+              {g.replace(/_/g," ")}
+            </button>
+          ))}
+        </div>
+
+        <div className="form-group">
+          <label>Daily Calorie Target (optional)</label>
+          <input type="number" placeholder="2000" value={form.calorie_target}
+            onChange={e => update("calorie_target", e.target.value)} />
+        </div>
+
+        <hr className="divider"/>
+
+        {/* Dietary preferences */}
+        <div className="card-title">Dietary Preferences</div>
+        <div className="tag-selector" style={{marginBottom:"1rem"}}>
+          {dietOptions.map(d => (
+            <button key={d} className={`tag-option ${form.dietary_preferences?.includes(d) ? "selected" : ""}`}
+              onClick={() => toggleArray("dietary_preferences", d)}>
+              {d.replace(/_/g," ")}
+            </button>
+          ))}
+        </div>
+
+        {/* Allergies */}
+        <div className="card-title">Allergies</div>
+        <div className="tag-selector" style={{marginBottom:"0.5rem"}}>
+          {commonAllergies.map(a => (
+            <button key={a} className={`tag-option ${form.allergies?.includes(a) ? "selected" : ""}`}
+              onClick={() => toggleArray("allergies", a)}
+              style={form.allergies?.includes(a) ? {background:"#fdecea",borderColor:"#e57373",color:"#c62828"} : {}}>
+              {a}
+            </button>
+          ))}
+        </div>
+
+        <hr className="divider"/>
+
+        {/* Health conditions — free text */}
+        <div className="card-title">Health Conditions</div>
+        <div className="form-group">
+          <label>Add conditions (comma-separated)</label>
+          <input type="text" placeholder="e.g. diabetes, PCOS, hypertension"
+            value={(form.health_conditions || []).join(", ")}
+            onChange={e => update("health_conditions", e.target.value.split(",").map(s => s.trim()).filter(Boolean))} />
+        </div>
+
+        <button className="btn btn-primary" onClick={saveProfile} disabled={saving}>
+          {saving ? <><span className="spinner"/>Saving...</> : "Save Profile"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
+//  ROOT APP  — handles auth state + page routing
+// ══════════════════════════════════════════════════════════════
+function App() {
+  // Check if user is already logged in from a previous session
+  const [token, setToken] = useState(() => localStorage.getItem("token") || "");
+  const [email, setEmail] = useState(() => localStorage.getItem("email") || "");
+  const [page, setPage]   = useState("dashboard");
+
+  function handleLogin(tok, em) {
+    setToken(tok);
+    setEmail(em);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    setToken("");
+    setEmail("");
+  }
+
+  // If not logged in, show auth page
+  if (!token) return <AuthPage onLogin={handleLogin} />;
+
+  return (
+    <div>
+      <Navbar page={page} setPage={setPage} email={email} onLogout={handleLogout} />
+      {page === "dashboard" && <DashboardPage token={token} />}
+      {page === "mealplan"  && <MealPlanPage  token={token} />}
+      {page === "foodlog"   && <FoodLogPage   token={token} />}
+      {page === "qa"        && <QAPage        token={token} />}
+      {page === "profile"   && <ProfilePage   token={token} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
